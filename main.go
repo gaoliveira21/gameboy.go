@@ -42,6 +42,7 @@ func main() {
 	c.PrintLogo(os.Stdout)
 	os.Stdout.WriteString("ROM Loaded successfully!!\n")
 	os.Stdout.WriteString("_______________________\n")
-	os.Stdout.WriteString(fmt.Sprintf("[Title]=%s\n", c.Title()))
-	os.Stdout.WriteString(fmt.Sprintf("[Size]=%d bytes\n", c.Length()))
+	fmt.Fprintf(os.Stdout, "[Title]=%s\n", c.Title())
+	fmt.Fprintf(os.Stdout, "[Size]=%d bytes\n", c.Length())
+	fmt.Fprintf(os.Stdout, "[Checksum]=0x%X bytes\n", c.Checksum())
 }

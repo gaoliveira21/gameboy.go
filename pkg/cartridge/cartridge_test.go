@@ -82,7 +82,7 @@ func TestMbcTypeRomOnly(t *testing.T) {
 	path := createFakeGbFile(t.TempDir(), rom)
 	c, _ := cartridge.New(path)
 
-	assert.Equal(t, cartridge.RomOnly, c.Mbc)
+	assert.Equal(t, cartridge.RomOnly, c.MbcType())
 }
 
 func FuzzMbcTypeMbc1(f *testing.F) {
@@ -96,7 +96,7 @@ func FuzzMbcTypeMbc1(f *testing.F) {
 		path := createFakeGbFile(t.TempDir(), rom)
 		c, _ := cartridge.New(path)
 
-		assert.Equal(t, cartridge.Mbc1, c.Mbc)
+		assert.Equal(t, cartridge.Mbc1, c.MbcType())
 	})
 }
 
@@ -110,6 +110,27 @@ func FuzzMbcTypeMbc2(f *testing.F) {
 		path := createFakeGbFile(t.TempDir(), rom)
 		c, _ := cartridge.New(path)
 
-		assert.Equal(t, cartridge.Mbc2, c.Mbc)
+		assert.Equal(t, cartridge.Mbc2, c.MbcType())
 	})
+}
+
+func TestSGBSupport(t *testing.T) {
+	t.Run("it should return true for SGB support if byte 0x146 is equal to 0x03", func(t *testing.T) {
+		rom := append(createValidROM(), make([]byte, 50)...)
+		rom[0x146] = 0x03
+		path := createFakeGbFile(t.TempDir(), rom)
+		c, _ := cartridge.New(path)
+
+		assert.Equal(t, true, c.SGBSupport())
+	})
+
+	t.Run("it should return false for SGB support if byte 0x146 is any other value than 0x03", func(t *testing.T) {
+		rom := append(createValidROM(), make([]byte, 50)...)
+		rom[0x146] = 0x01
+		path := createFakeGbFile(t.TempDir(), rom)
+		c, _ := cartridge.New(path)
+
+		assert.Equal(t, false, c.SGBSupport())
+	})
+
 }
