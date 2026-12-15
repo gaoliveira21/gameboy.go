@@ -18,7 +18,7 @@ func NewMemory(c *cartridge.Cartridge) *Memory {
 	mem := [0x10000]byte{}
 
 	for i := 0; i < 0x8000; i++ {
-		mem[i] = c.Memory[i]
+		mem[i] = c.Rom[i]
 	}
 
 	return &Memory{
@@ -30,7 +30,7 @@ func NewMemory(c *cartridge.Cartridge) *Memory {
 func (m *Memory) Read(addr uint16) byte {
 	// Reading from ROM memory bank
 	if addr >= 0x4000 && addr <= 0x7FFF {
-		return m.cartridge.Memory[(addr-0x4000)+uint16(m.cartridge.CurrentROMBank*0x4000)]
+		return m.cartridge.Rom[(addr-0x4000)+uint16(m.cartridge.CurrentROMBank*0x4000)]
 	}
 
 	// Reading from RAM memory bank

@@ -17,7 +17,6 @@ var OfficialNintendoLogo = []byte{
 
 var CartridgeLogoDoesNotMatch = errors.New("cartridge::New: Nintendo logo in this cartridge does not match the original nintendo logo")
 var CartridgeFileNotFound = errors.New("cartridge::New: Error opening file")
-var CartridgeChecksumDoesNotMatch = errors.New("cartridge::New: Checksum does not match")
 
 type MbcType = int
 
@@ -28,9 +27,8 @@ const (
 )
 
 type Cartridge struct {
-	Memory [maxMem]byte
-	len    int
-
+	Rom            [maxMem]byte
+	romSize        int
 	CurrentROMBank int
 
 	RamBanks       []byte
@@ -44,13 +42,13 @@ func New(path string) (*Cartridge, error) {
 	}
 
 	c := &Cartridge{
-		len:            len(rom),
+		romSize:        len(rom),
 		CurrentROMBank: 1,
 		RamBanks:       make([]byte, 0x8000),
 		CurrentRamBank: 0,
 	}
 
-	copy(c.Memory[:], rom)
+	copy(c.Rom[:], rom)
 
 	err = c.validate()
 	if err != nil {
@@ -62,7 +60,7 @@ func New(path string) (*Cartridge, error) {
 }
 
 func (c *Cartridge) Length() int {
-	return c.len
+	return c.romSize
 }
 
 func (c *Cartridge) PrintLogo(w io.StringWriter) {
@@ -89,17 +87,17 @@ func (c *Cartridge) Title() string {
 	title := []byte{}
 
 	for i := start; i < end; i++ {
-		if c.Memory[i] == 0x0 {
+		if c.Rom[i] == 0x0 {
 			break
 		}
-		title = append(title, c.Memory[i])
+		title = append(title, c.Rom[i])
 	}
 
 	return string(title)
 }
 
 func (c *Cartridge) MbcType() MbcType {
-	switch c.Memory[0x147] {
+	switch c.Rom[0x147] {
 	case 0x0:
 		return RomOnly
 	case 0x1, 0x2, 0x3:
@@ -112,11 +110,21 @@ func (c *Cartridge) MbcType() MbcType {
 }
 
 func (c *Cartridge) SGBSupport() bool {
-	return c.Memory[0x146] == 0x03
+	return c.Rom[0x146] == 0x03
 }
 
 func (c *Cartridge) Checksum() byte {
-	return c.Memory[0x14d]
+	return c.Rom[0x14d]
+}
+
+func (c *Cartridge) CalculatedChecksum() byte {
+	var checksum byte
+
+	for addr := 0x134; addr <= 0x14c; addr++ {
+		checksum = checksum - c.Rom[addr] - 1
+	}
+
+	return checksum
 }
 
 func (c *Cartridge) validate() error {
@@ -126,10 +134,6 @@ func (c *Cartridge) validate() error {
 		return nil
 	}
 
-	if c.calculatedChecksum() != c.Checksum() {
-		return CartridgeChecksumDoesNotMatch
-	}
-
 	return CartridgeLogoDoesNotMatch
 }
 
@@ -137,7 +141,7 @@ func (c *Cartridge) getNintendoLogo() []byte {
 	start := 0x104
 	end := 0x133
 
-	cartridgeLogo := c.Memory[start : end+1]
+	cartridgeLogo := c.Rom[start : end+1]
 
 	return cartridgeLogo
 }
@@ -170,14 +174,4 @@ func (c *Cartridge) drawLogo(lg []byte, matrix *[8][12]string, startRow int) {
 			col++
 		}
 	}
-}
-
-func (c *Cartridge) calculatedChecksum() byte {
-	var checksum byte
-
-	for addr := 0x134; addr <= 0x14c; addr++ {
-		checksum = checksum - c.Memory[addr] - 1
-	}
-
-	return checksum
 }
