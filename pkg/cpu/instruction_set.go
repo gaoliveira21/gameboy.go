@@ -287,12 +287,12 @@ func (gbz *GBZ80) _ILLEGAL() uint {
 }
 
 func (gbz *GBZ80) _DI() uint {
-	gbz.InterruptEnabled = false
+	gbz.InterruptMasterEnabled = false
 	return 4
 }
 
 func (gbz *GBZ80) _EI() uint {
-	gbz.InterruptEnabled = true
+	gbz.InterruptMasterEnabled = true
 	return 4
 }
 
@@ -1608,7 +1608,7 @@ func (gbz *GBZ80) _RET_C() uint {
 
 func (gbz *GBZ80) _RETI() uint {
 	gbz.ret()
-	gbz.InterruptEnabled = true
+	gbz.InterruptMasterEnabled = true
 	return 16
 }
 

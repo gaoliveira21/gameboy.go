@@ -21,9 +21,9 @@ type GBZ80 struct {
 
 	cycles uint
 
-	InterruptEnabled bool
-	Halt             bool
-	IsStopped        bool
+	InterruptMasterEnabled bool
+	Halt                   bool
+	IsStopped              bool
 
 	mem            memory.MemReadWriter
 	instructionSet [256]*instruction

@@ -35,7 +35,7 @@ func resetGBZ(gbz *GBZ80) *GBZ80 {
 	gbz.sp = 0xFFFE
 	gbz.mem = &Memory{}
 	gbz.cycles = 0
-	gbz.InterruptEnabled = false
+	gbz.InterruptMasterEnabled = false
 
 	return gbz
 }
@@ -435,26 +435,26 @@ func Test_LdR8R8(t *testing.T) {
 
 func Test_DI(t *testing.T) {
 	gbz := createGBZWithOpcode(0xF3)
-	gbz.InterruptEnabled = true
+	gbz.InterruptMasterEnabled = true
 	pc := gbz.pc
 
 	gbz.Run(false)
 
 	assertCycles(t, gbz, 4)
 	assertPC(t, gbz, pc+1)
-	assert.Equal(t, false, gbz.InterruptEnabled, "DI should disable interrupts")
+	assert.Equal(t, false, gbz.InterruptMasterEnabled, "DI should disable interrupts")
 }
 
 func Test_EI(t *testing.T) {
 	gbz := createGBZWithOpcode(0xFB)
-	gbz.InterruptEnabled = false
+	gbz.InterruptMasterEnabled = false
 	pc := gbz.pc
 
 	gbz.Run(false)
 
 	assertCycles(t, gbz, 4)
 	assertPC(t, gbz, pc+1)
-	assert.Equal(t, true, gbz.InterruptEnabled, "EI should enable interrupts")
+	assert.Equal(t, true, gbz.InterruptMasterEnabled, "EI should enable interrupts")
 }
 
 func Test_INCR16(t *testing.T) {
@@ -2330,7 +2330,7 @@ func Test_RETI(t *testing.T) {
 	gbz := createGBZ()
 	returnAddr := uint16(0x1234)
 	gbz.sp = 0xFFFE
-	gbz.InterruptEnabled = false
+	gbz.InterruptMasterEnabled = false
 	gbz.mem.Write(gbz.sp, byte(returnAddr))
 	gbz.mem.Write(gbz.sp+1, byte(returnAddr>>8))
 	gbz.mem.Write(gbz.pc, 0xD9)
@@ -2340,7 +2340,7 @@ func Test_RETI(t *testing.T) {
 	assertCycles(t, gbz, 16)
 	assertPC(t, gbz, returnAddr)
 	assertSP(t, 0x0000, gbz.sp)
-	assert.Equal(t, true, gbz.InterruptEnabled, "RETI should enable interrupts")
+	assert.Equal(t, true, gbz.InterruptMasterEnabled, "RETI should enable interrupts")
 }
 
 func Test_CALL(t *testing.T) {
