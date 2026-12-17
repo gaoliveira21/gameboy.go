@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"flag"
 	"fmt"
 	"os"
@@ -20,13 +21,36 @@ func Run(c *cartridge.Cartridge) {
 	var cycles uint = 0
 
 	for cycles < maxCycles {
-		cycles += cpu.Run()
+		cycles += cpu.Run(false)
 		timer.Update(cycles)
 		graphics.Update(cycles)
 		// cpu.Interrupt()
 	}
 
 	graphics.Render()
+}
+
+func Debug(c *cartridge.Cartridge) {
+	memory := memory.NewMemory(c)
+	cpu := cpu.NewGBZ80(memory)
+	buf := bufio.NewReader(os.Stdin)
+
+	for {
+		fmt.Print("> ")
+		sentence, err := buf.ReadBytes('\n')
+		if err != nil {
+			os.Exit(1)
+			return
+		}
+
+		if string(sentence) == "exit\n" {
+			break
+		}
+
+		for range 50 {
+			cpu.Run(true)
+		}
+	}
 }
 
 func main() {
@@ -43,6 +67,9 @@ func main() {
 	os.Stdout.WriteString("ROM Loaded successfully!!\n")
 	os.Stdout.WriteString("_______________________\n")
 	fmt.Fprintf(os.Stdout, "[Title]=%s\n", c.Title())
+	fmt.Fprintf(os.Stdout, "[MBC Type]=%02d\n", c.MbcType())
 	fmt.Fprintf(os.Stdout, "[Size]=%d bytes\n", c.Length())
-	fmt.Fprintf(os.Stdout, "[Checksum]=0x%X bytes\n", c.Checksum())
+	fmt.Fprintf(os.Stdout, "[Checksum]=0x%2.2X bytes\n", c.Checksum())
+
+	Debug(c)
 }

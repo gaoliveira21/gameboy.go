@@ -1,6 +1,8 @@
 package cpu
 
 import (
+	"fmt"
+
 	"github.com/gaoliveira21/gameboy.go/pkg/memory"
 )
 
@@ -52,10 +54,18 @@ func NewGBZ80(m memory.MemReadWriter) *GBZ80 {
 	return g
 }
 
-func (gbz *GBZ80) Run() uint {
+func (gbz *GBZ80) Run(debug bool) uint {
 	opcode := gbz.fetch()
 	instr := gbz.decode(opcode)
 	cycles := gbz.exec(instr)
+
+	if debug {
+		fmt.Printf("[0x%X] %s\n", opcode, instr.Mnemonic)
+		fmt.Printf("	[PC] = 0x%X\n", gbz.pc)
+		fmt.Printf("	[SP] = 0x%X\n", gbz.sp)
+		fmt.Printf("	[Flags] = 0x%X\n", gbz.flags.Value())
+		fmt.Printf("	[A] = 0x%X [B] = 0x%X [C] = 0x%X [D] = 0x%X [E] = 0x%X  [H] = 0x%X [L] = 0x%X\n", gbz.a, gbz.b, gbz.c, gbz.d, gbz.e, gbz.h, gbz.l)
+	}
 
 	gbz.cycles += cycles
 

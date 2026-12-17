@@ -134,7 +134,7 @@ func Test_NOP(t *testing.T) {
 	gbz := createGBZWithOpcode(0x00)
 	pc := gbz.pc
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 4)
 	assertPC(t, gbz, pc+1)
@@ -165,7 +165,7 @@ func TestLdR8N8(t *testing.T) {
 			expected := byte(0x99)
 			gbz.mem.Write(pc+1, expected)
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -201,7 +201,7 @@ func TestLdRpn16(t *testing.T) {
 			gbz.mem.Write(pc+1, lb)
 			gbz.mem.Write(pc+2, hb)
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 12)
 			assertPC(t, gbz, pc+3)
@@ -246,7 +246,7 @@ func TestLdRpR8(t *testing.T) {
 			pc := gbz.pc
 			addr := int((uint16(*c.Register1)<<8)|uint16(*c.Register2)) + c.Inc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -291,7 +291,7 @@ func TestLdR8Rp(t *testing.T) {
 			expected := byte(0x99)
 			gbz.mem.Write(uint16(addr), expected)
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -313,7 +313,7 @@ func Test_LD_a16_SP(t *testing.T) {
 	gbz.mem.Write(pc+1, byte(targetAddr))
 	gbz.mem.Write(pc+2, byte(targetAddr>>8))
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 20)
 	assertPC(t, gbz, pc+3)
@@ -330,7 +330,7 @@ func Test_LD_SP_n16(t *testing.T) {
 	gbz.mem.Write(pc+1, byte(expected))
 	gbz.mem.Write(pc+2, byte(expected>>8))
 
-	gbz.Run()
+	gbz.Run(false)
 	assertCycles(t, gbz, 12)
 	assertPC(t, gbz, pc+3)
 	assertSP(t, expected, gbz.sp)
@@ -347,7 +347,7 @@ func Test_LD_HL_n8(t *testing.T) {
 	gbz.mem.Write(pc, opcode)
 	gbz.mem.Write(pc+1, expected)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 12)
 	assertPC(t, gbz, pc+2)
@@ -422,7 +422,7 @@ func Test_LdR8R8(t *testing.T) {
 			*c.RegisterSrc = 0x99
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 4)
 			assertPC(t, gbz, pc+1)
@@ -438,7 +438,7 @@ func Test_DI(t *testing.T) {
 	gbz.InterruptEnabled = true
 	pc := gbz.pc
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 4)
 	assertPC(t, gbz, pc+1)
@@ -450,7 +450,7 @@ func Test_EI(t *testing.T) {
 	gbz.InterruptEnabled = false
 	pc := gbz.pc
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 4)
 	assertPC(t, gbz, pc+1)
@@ -480,7 +480,7 @@ func Test_INCR16(t *testing.T) {
 			*c.Register2 = 0x80
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -497,7 +497,7 @@ func Test_INC_SP(t *testing.T) {
 	pc := gbz.pc
 	sp := gbz.sp
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 8)
 	assertPC(t, gbz, pc+1)
@@ -538,7 +538,7 @@ func Test_INCR8(t *testing.T) {
 			*c.Register = c.InitialValue
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 4)
 			assertPC(t, gbz, pc+1)
@@ -577,7 +577,7 @@ func Test_INC_HLX(t *testing.T) {
 			gbz.mem.Write(gbz.pc, 0x34)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 12)
 			assertPC(t, gbz, pc+1)
@@ -612,7 +612,7 @@ func Test_DECR16(t *testing.T) {
 			*c.Register2 = 0x80
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -629,7 +629,7 @@ func Test_DEC_SP(t *testing.T) {
 	pc := gbz.pc
 	sp := gbz.sp
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 8)
 	assertPC(t, gbz, pc+1)
@@ -669,7 +669,7 @@ func Test_DECR8(t *testing.T) {
 			*c.Register = c.InitialValue
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 4)
 			assertPC(t, gbz, pc+1)
@@ -727,7 +727,7 @@ func Test_ADD_AR8(t *testing.T) {
 			*c.reg = c.initialReg
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.cycles)
 			assertPC(t, gbz, pc+1)
@@ -770,7 +770,7 @@ func Test_ADD_A_HLX(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -809,7 +809,7 @@ func Test_DEC_HLX(t *testing.T) {
 			gbz.mem.Write(gbz.pc, 0x35)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 12)
 			assertPC(t, gbz, pc+1)
@@ -861,7 +861,7 @@ func Test_ADC_AR8(t *testing.T) {
 			*c.reg = c.initialReg
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.cycles)
 			assertPC(t, gbz, pc+1)
@@ -906,7 +906,7 @@ func Test_ADC_A_HLX(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -948,7 +948,7 @@ func Test_ADC_A_N8(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -972,7 +972,7 @@ func Test_ADC_WithCarry(t *testing.T) {
 	gbz.flags.Set(Carry, true)
 	pc := gbz.pc
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 4)
 	assertPC(t, gbz, pc+1)
@@ -1019,7 +1019,7 @@ func Test_SUB_AR8(t *testing.T) {
 			*c.reg = c.initialReg
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.cycles)
 			assertPC(t, gbz, pc+1)
@@ -1062,7 +1062,7 @@ func Test_SUB_A_HLX(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -1102,7 +1102,7 @@ func Test_SUB_A_N8(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -1156,7 +1156,7 @@ func Test_SBC_AR8(t *testing.T) {
 			*c.reg = c.initialReg
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.cycles)
 			assertPC(t, gbz, pc+1)
@@ -1201,7 +1201,7 @@ func Test_SBC_A_HLX(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -1243,7 +1243,7 @@ func Test_SBC_A_N8(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -1290,7 +1290,7 @@ func Test_AND_AR8(t *testing.T) {
 			*c.reg = c.initialReg
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.cycles)
 			assertPC(t, gbz, pc+1)
@@ -1329,7 +1329,7 @@ func Test_AND_A_HLX(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -1365,7 +1365,7 @@ func Test_AND_A_N8(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -1411,7 +1411,7 @@ func Test_XOR_AR8(t *testing.T) {
 			*c.reg = c.initialReg
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.cycles)
 			assertPC(t, gbz, pc+1)
@@ -1450,7 +1450,7 @@ func Test_XOR_A_HLX(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -1486,7 +1486,7 @@ func Test_XOR_A_N8(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -1532,7 +1532,7 @@ func Test_OR_AR8(t *testing.T) {
 			*c.reg = c.initialReg
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.cycles)
 			assertPC(t, gbz, pc+1)
@@ -1571,7 +1571,7 @@ func Test_OR_A_HLX(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -1607,7 +1607,7 @@ func Test_OR_A_N8(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -1656,7 +1656,7 @@ func Test_CP_AR8(t *testing.T) {
 			*c.reg = c.initialReg
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.cycles)
 			assertPC(t, gbz, pc+1)
@@ -1698,7 +1698,7 @@ func Test_CP_A_HLX(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -1737,7 +1737,7 @@ func Test_CP_A_N8(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -1775,7 +1775,7 @@ func Test_ADD_HL_BC(t *testing.T) {
 			gbz.mem.Write(gbz.pc, c.opcode)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -1811,7 +1811,7 @@ func Test_ADD_HL_DE(t *testing.T) {
 			gbz.mem.Write(gbz.pc, c.opcode)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -1846,7 +1846,7 @@ func Test_ADD_HL_HL(t *testing.T) {
 			gbz.mem.Write(gbz.pc, 0x29)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -1882,7 +1882,7 @@ func Test_ADD_HL_SP(t *testing.T) {
 			gbz.mem.Write(gbz.pc, 0x39)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
@@ -1913,7 +1913,7 @@ func Test_JR_E8(t *testing.T) {
 			gbz.mem.Write(gbz.pc, 0x18)
 			gbz.mem.Write(gbz.pc+1, byte(c.offset))
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.cycles)
 			assertPC(t, gbz, c.wantPC)
@@ -1942,7 +1942,7 @@ func Test_JR_NZ_E8(t *testing.T) {
 			gbz.mem.Write(gbz.pc, 0x20)
 			gbz.mem.Write(gbz.pc+1, byte(c.offset))
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -1971,7 +1971,7 @@ func Test_JR_Z_E8(t *testing.T) {
 			gbz.mem.Write(gbz.pc, 0x28)
 			gbz.mem.Write(gbz.pc+1, byte(c.offset))
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -2000,7 +2000,7 @@ func Test_JR_NC_E8(t *testing.T) {
 			gbz.mem.Write(gbz.pc, 0x30)
 			gbz.mem.Write(gbz.pc+1, byte(c.offset))
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -2029,7 +2029,7 @@ func Test_JR_C_E8(t *testing.T) {
 			gbz.mem.Write(gbz.pc, 0x38)
 			gbz.mem.Write(gbz.pc+1, byte(c.offset))
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -2045,7 +2045,7 @@ func Test_JP_A16(t *testing.T) {
 	gbz.mem.Write(gbz.pc+1, byte(targetAddr))
 	gbz.mem.Write(gbz.pc+2, byte(targetAddr>>8))
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 16)
 	assertPC(t, gbz, targetAddr)
@@ -2071,7 +2071,7 @@ func Test_JP_NZ_A16(t *testing.T) {
 			gbz.mem.Write(gbz.pc+1, byte(c.targetAddr))
 			gbz.mem.Write(gbz.pc+2, byte(c.targetAddr>>8))
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -2100,7 +2100,7 @@ func Test_JP_Z_A16(t *testing.T) {
 			gbz.mem.Write(gbz.pc+1, byte(c.targetAddr))
 			gbz.mem.Write(gbz.pc+2, byte(c.targetAddr>>8))
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -2129,7 +2129,7 @@ func Test_JP_NC_A16(t *testing.T) {
 			gbz.mem.Write(gbz.pc+1, byte(c.targetAddr))
 			gbz.mem.Write(gbz.pc+2, byte(c.targetAddr>>8))
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -2158,7 +2158,7 @@ func Test_JP_C_A16(t *testing.T) {
 			gbz.mem.Write(gbz.pc+1, byte(c.targetAddr))
 			gbz.mem.Write(gbz.pc+2, byte(c.targetAddr>>8))
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -2173,7 +2173,7 @@ func Test_JP_HL(t *testing.T) {
 	gbz.l = 0x34
 	gbz.mem.Write(gbz.pc, 0xE9)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 4)
 	assertPC(t, gbz, 0x1234)
@@ -2187,7 +2187,7 @@ func Test_RET(t *testing.T) {
 	gbz.mem.Write(gbz.sp+1, byte(returnAddr>>8))
 	gbz.mem.Write(gbz.pc, 0xC9)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 16)
 	assertPC(t, gbz, returnAddr)
@@ -2217,7 +2217,7 @@ func Test_RET_NZ(t *testing.T) {
 			gbz.mem.Write(gbz.sp+1, byte(returnAddr>>8))
 			gbz.mem.Write(gbz.pc, 0xC0)
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -2250,7 +2250,7 @@ func Test_RET_Z(t *testing.T) {
 			gbz.mem.Write(gbz.sp+1, byte(returnAddr>>8))
 			gbz.mem.Write(gbz.pc, 0xC8)
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -2283,7 +2283,7 @@ func Test_RET_NC(t *testing.T) {
 			gbz.mem.Write(gbz.sp+1, byte(returnAddr>>8))
 			gbz.mem.Write(gbz.pc, 0xD0)
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -2316,7 +2316,7 @@ func Test_RET_C(t *testing.T) {
 			gbz.mem.Write(gbz.sp+1, byte(returnAddr>>8))
 			gbz.mem.Write(gbz.pc, 0xD8)
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -2335,7 +2335,7 @@ func Test_RETI(t *testing.T) {
 	gbz.mem.Write(gbz.sp+1, byte(returnAddr>>8))
 	gbz.mem.Write(gbz.pc, 0xD9)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 16)
 	assertPC(t, gbz, returnAddr)
@@ -2351,7 +2351,7 @@ func Test_CALL(t *testing.T) {
 	gbz.mem.Write(gbz.pc+1, byte(targetAddr))
 	gbz.mem.Write(gbz.pc+2, byte(targetAddr>>8))
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 24)
 	assertPC(t, gbz, targetAddr)
@@ -2383,7 +2383,7 @@ func Test_CALL_NZ(t *testing.T) {
 			gbz.mem.Write(gbz.pc+1, byte(targetAddr))
 			gbz.mem.Write(gbz.pc+2, byte(targetAddr>>8))
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -2416,7 +2416,7 @@ func Test_CALL_Z(t *testing.T) {
 			gbz.mem.Write(gbz.pc+1, byte(targetAddr))
 			gbz.mem.Write(gbz.pc+2, byte(targetAddr>>8))
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -2449,7 +2449,7 @@ func Test_CALL_NC(t *testing.T) {
 			gbz.mem.Write(gbz.pc+1, byte(targetAddr))
 			gbz.mem.Write(gbz.pc+2, byte(targetAddr>>8))
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -2482,7 +2482,7 @@ func Test_CALL_C(t *testing.T) {
 			gbz.mem.Write(gbz.pc+1, byte(targetAddr))
 			gbz.mem.Write(gbz.pc+2, byte(targetAddr>>8))
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.wantCycles)
 			assertPC(t, gbz, c.wantPC)
@@ -2514,7 +2514,7 @@ func Test_RST(t *testing.T) {
 			gbz.sp = 0xFFFE
 			gbz.mem.Write(gbz.pc, c.opcode)
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 16)
 			assertPC(t, gbz, c.targetAddr)
@@ -2533,7 +2533,7 @@ func Test_LDH_A8_A(t *testing.T) {
 	gbz.mem.Write(gbz.pc, 0xE0)
 	gbz.mem.Write(gbz.pc+1, offset)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 12)
 	assertPC(t, gbz, 0x102)
@@ -2547,7 +2547,7 @@ func Test_LDH_A_A8(t *testing.T) {
 	gbz.mem.Write(gbz.pc, 0xF0)
 	gbz.mem.Write(gbz.pc+1, offset)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 12)
 	assertPC(t, gbz, 0x102)
@@ -2560,7 +2560,7 @@ func Test_LDH_C_A(t *testing.T) {
 	gbz.c = 0x10
 	gbz.mem.Write(gbz.pc, 0xE2)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 8)
 	assertPC(t, gbz, 0x101)
@@ -2573,7 +2573,7 @@ func Test_LDH_A_C(t *testing.T) {
 	gbz.mem.Write(0xFF00+uint16(gbz.c), 0x42)
 	gbz.mem.Write(gbz.pc, 0xF2)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 8)
 	assertPC(t, gbz, 0x101)
@@ -2586,7 +2586,7 @@ func Test_LD_SP_HL(t *testing.T) {
 	gbz.l = 0x34
 	gbz.mem.Write(gbz.pc, 0xF9)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 8)
 	assertPC(t, gbz, 0x101)
@@ -2615,7 +2615,7 @@ func Test_LD_HL_SP_E8(t *testing.T) {
 			gbz.mem.Write(gbz.pc, 0xF8)
 			gbz.mem.Write(gbz.pc+1, byte(c.offset))
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, c.cycles)
 			assertPC(t, gbz, 0x102)
@@ -2636,7 +2636,7 @@ func Test_POP_BC(t *testing.T) {
 	gbz.mem.Write(gbz.sp+1, 0x12)
 	gbz.mem.Write(gbz.pc, 0xC1)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 12)
 	assertPC(t, gbz, 0x101)
@@ -2652,7 +2652,7 @@ func Test_POP_DE(t *testing.T) {
 	gbz.mem.Write(gbz.sp+1, 0x78)
 	gbz.mem.Write(gbz.pc, 0xD1)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 12)
 	assertPC(t, gbz, 0x101)
@@ -2668,7 +2668,7 @@ func Test_POP_HL(t *testing.T) {
 	gbz.mem.Write(gbz.sp+1, 0xBC)
 	gbz.mem.Write(gbz.pc, 0xE1)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 12)
 	assertPC(t, gbz, 0x101)
@@ -2684,7 +2684,7 @@ func Test_POP_AF(t *testing.T) {
 	gbz.mem.Write(gbz.sp+1, 0x12)
 	gbz.mem.Write(gbz.pc, 0xF1)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 12)
 	assertPC(t, gbz, 0x101)
@@ -2703,7 +2703,7 @@ func Test_PUSH_BC(t *testing.T) {
 	gbz.c = 0x34
 	gbz.mem.Write(gbz.pc, 0xC5)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 16)
 	assertPC(t, gbz, 0x101)
@@ -2719,7 +2719,7 @@ func Test_PUSH_DE(t *testing.T) {
 	gbz.e = 0xCD
 	gbz.mem.Write(gbz.pc, 0xD5)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 16)
 	assertPC(t, gbz, 0x101)
@@ -2735,7 +2735,7 @@ func Test_PUSH_HL(t *testing.T) {
 	gbz.l = 0xAD
 	gbz.mem.Write(gbz.pc, 0xE5)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 16)
 	assertPC(t, gbz, 0x101)
@@ -2754,7 +2754,7 @@ func Test_PUSH_AF(t *testing.T) {
 	gbz.flags.Set(Carry, true)
 	gbz.mem.Write(gbz.pc, 0xF5)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 16)
 	assertPC(t, gbz, 0x101)
@@ -2786,7 +2786,7 @@ func Test_RLCA(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 4)
 			assertPC(t, gbz, pc+1)
@@ -2823,7 +2823,7 @@ func Test_RRCA(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 4)
 			assertPC(t, gbz, pc+1)
@@ -2865,7 +2865,7 @@ func Test_RLA(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 4)
 			assertPC(t, gbz, pc+1)
@@ -2907,7 +2907,7 @@ func Test_RRA(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 4)
 			assertPC(t, gbz, pc+1)
@@ -2947,7 +2947,7 @@ func Test_RLC_B(t *testing.T) {
 			gbz.b = c.initialB
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -2987,7 +2987,7 @@ func Test_RLC_C(t *testing.T) {
 			gbz.c = c.initialC
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3027,7 +3027,7 @@ func Test_RLC_D(t *testing.T) {
 			gbz.d = c.initialD
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3067,7 +3067,7 @@ func Test_RLC_E(t *testing.T) {
 			gbz.e = c.initialE
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3107,7 +3107,7 @@ func Test_RLC_H(t *testing.T) {
 			gbz.h = c.initialH
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3147,7 +3147,7 @@ func Test_RLC_L(t *testing.T) {
 			gbz.l = c.initialL
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3188,7 +3188,7 @@ func Test_RLC_HL(t *testing.T) {
 			gbz.mem.Write(hl, c.initialHL)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 16)
 			assertPC(t, gbz, pc+2)
@@ -3228,7 +3228,7 @@ func Test_RLC_A(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3250,7 +3250,7 @@ func Test_HALT(t *testing.T) {
 
 	gbz.mem.Write(gbz.pc, 0x76)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 4)
 	assertPC(t, gbz, pc+1)
@@ -3265,7 +3265,7 @@ func Test_STOP(t *testing.T) {
 	gbz.mem.Write(gbz.pc, 0x10)
 	gbz.mem.Write(gbz.pc+1, 0x00)
 
-	gbz.Run()
+	gbz.Run(false)
 
 	assertCycles(t, gbz, 4)
 	assertPC(t, gbz, pc+2)
@@ -3274,11 +3274,11 @@ func Test_STOP(t *testing.T) {
 
 func Test_DAA(t *testing.T) {
 	cases := []struct {
-		name           string
-		initialA       byte
+		name                  string
+		initialA              byte
 		sub, halfCarry, carry bool
-		wantValue      byte
-		wantZero       bool
+		wantValue             byte
+		wantZero              bool
 	}{
 		{"Add_0x01_0x02_NoFlags", 0x03, false, false, false, 0x03, false},
 		{"Add_0x09_0x01_HalfCarry", 0x0A, false, true, false, 0x10, false},
@@ -3303,7 +3303,7 @@ func Test_DAA(t *testing.T) {
 			gbz.flags.Set(Carry, c.carry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 4)
 			assertPC(t, gbz, pc+1)
@@ -3316,9 +3316,9 @@ func Test_DAA(t *testing.T) {
 
 func Test_CPL(t *testing.T) {
 	cases := []struct {
-		name         string
-		initialA     byte
-		wantValue    byte
+		name      string
+		initialA  byte
+		wantValue byte
 	}{
 		{"Complement_0x00", 0x00, 0xFF},
 		{"Complement_0xFF", 0xFF, 0x00},
@@ -3334,7 +3334,7 @@ func Test_CPL(t *testing.T) {
 			initialCarry := gbz.flags.Get(Carry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 4)
 			assertPC(t, gbz, pc+1)
@@ -3364,7 +3364,7 @@ func Test_SCF(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 4)
 			assertPC(t, gbz, pc+1)
@@ -3394,7 +3394,7 @@ func Test_CCF(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 4)
 			assertPC(t, gbz, pc+1)
@@ -3431,7 +3431,7 @@ func Test_ADD_A_N8(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3469,7 +3469,7 @@ func Test_ADD_SP_E8(t *testing.T) {
 			gbz.mem.Write(gbz.pc, 0xE8)
 			gbz.mem.Write(gbz.pc+1, byte(c.offset))
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 16)
 			assertPC(t, gbz, 0x102)
@@ -3506,7 +3506,7 @@ func Test_RRC_B(t *testing.T) {
 			gbz.b = c.initialB
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3545,7 +3545,7 @@ func Test_RRC_C(t *testing.T) {
 			gbz.c = c.initialC
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3584,7 +3584,7 @@ func Test_RRC_D(t *testing.T) {
 			gbz.d = c.initialD
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3623,7 +3623,7 @@ func Test_RRC_E(t *testing.T) {
 			gbz.e = c.initialE
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3662,7 +3662,7 @@ func Test_RRC_H(t *testing.T) {
 			gbz.h = c.initialH
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3701,7 +3701,7 @@ func Test_RRC_L(t *testing.T) {
 			gbz.l = c.initialL
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3741,7 +3741,7 @@ func Test_RRC_HL(t *testing.T) {
 			gbz.mem.Write(hl, c.initialHL)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 16)
 			assertPC(t, gbz, pc+2)
@@ -3780,7 +3780,7 @@ func Test_RRC_A(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3826,7 +3826,7 @@ func Test_RL_B(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3870,7 +3870,7 @@ func Test_RL_C(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3914,7 +3914,7 @@ func Test_RL_D(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -3958,7 +3958,7 @@ func Test_RL_E(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4002,7 +4002,7 @@ func Test_RL_H(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4046,7 +4046,7 @@ func Test_RL_L(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4091,7 +4091,7 @@ func Test_RL_HL(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 16)
 			assertPC(t, gbz, pc+2)
@@ -4135,7 +4135,7 @@ func Test_RL_A(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4181,7 +4181,7 @@ func Test_RR_B(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4227,7 +4227,7 @@ func Test_RR_C(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4273,7 +4273,7 @@ func Test_RR_D(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4319,7 +4319,7 @@ func Test_RR_E(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4365,7 +4365,7 @@ func Test_RR_H(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4411,7 +4411,7 @@ func Test_RR_L(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4458,7 +4458,7 @@ func Test_RR_HL(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 16)
 			assertPC(t, gbz, pc+2)
@@ -4504,7 +4504,7 @@ func Test_RR_A(t *testing.T) {
 			gbz.flags.Set(Carry, c.initialCarry)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4544,7 +4544,7 @@ func Test_SLA_B(t *testing.T) {
 			gbz.b = c.initialB
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4584,7 +4584,7 @@ func Test_SLA_C(t *testing.T) {
 			gbz.c = c.initialC
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4624,7 +4624,7 @@ func Test_SLA_D(t *testing.T) {
 			gbz.d = c.initialD
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4664,7 +4664,7 @@ func Test_SLA_E(t *testing.T) {
 			gbz.e = c.initialE
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4704,7 +4704,7 @@ func Test_SLA_H(t *testing.T) {
 			gbz.h = c.initialH
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4744,7 +4744,7 @@ func Test_SLA_L(t *testing.T) {
 			gbz.l = c.initialL
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4785,7 +4785,7 @@ func Test_SLA_HL(t *testing.T) {
 			gbz.mem.Write(hl, c.initialHL)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 16)
 			assertPC(t, gbz, pc+2)
@@ -4825,7 +4825,7 @@ func Test_SLA_A(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4865,7 +4865,7 @@ func Test_SRA_B(t *testing.T) {
 			gbz.b = c.initialB
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4905,7 +4905,7 @@ func Test_SRA_C(t *testing.T) {
 			gbz.c = c.initialC
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4945,7 +4945,7 @@ func Test_SRA_D(t *testing.T) {
 			gbz.d = c.initialD
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -4985,7 +4985,7 @@ func Test_SRA_E(t *testing.T) {
 			gbz.e = c.initialE
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5025,7 +5025,7 @@ func Test_SRA_H(t *testing.T) {
 			gbz.h = c.initialH
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5065,7 +5065,7 @@ func Test_SRA_L(t *testing.T) {
 			gbz.l = c.initialL
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5106,7 +5106,7 @@ func Test_SRA_HL(t *testing.T) {
 			gbz.mem.Write(hl, c.initialHL)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 16)
 			assertPC(t, gbz, pc+2)
@@ -5146,7 +5146,7 @@ func Test_SRA_A(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5186,7 +5186,7 @@ func Test_SWAP_B(t *testing.T) {
 			gbz.b = c.initialB
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5226,7 +5226,7 @@ func Test_SWAP_C(t *testing.T) {
 			gbz.c = c.initialC
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5266,7 +5266,7 @@ func Test_SWAP_D(t *testing.T) {
 			gbz.d = c.initialD
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5306,7 +5306,7 @@ func Test_SWAP_E(t *testing.T) {
 			gbz.e = c.initialE
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5346,7 +5346,7 @@ func Test_SWAP_H(t *testing.T) {
 			gbz.h = c.initialH
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5386,7 +5386,7 @@ func Test_SWAP_L(t *testing.T) {
 			gbz.l = c.initialL
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5427,7 +5427,7 @@ func Test_SWAP_HL(t *testing.T) {
 			gbz.mem.Write(hl, c.initialHL)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 16)
 			assertPC(t, gbz, pc+2)
@@ -5467,7 +5467,7 @@ func Test_SWAP_A(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5507,7 +5507,7 @@ func Test_SRL_B(t *testing.T) {
 			gbz.b = c.initialB
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5547,7 +5547,7 @@ func Test_SRL_C(t *testing.T) {
 			gbz.c = c.initialC
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5587,7 +5587,7 @@ func Test_SRL_D(t *testing.T) {
 			gbz.d = c.initialD
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5627,7 +5627,7 @@ func Test_SRL_E(t *testing.T) {
 			gbz.e = c.initialE
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5667,7 +5667,7 @@ func Test_SRL_H(t *testing.T) {
 			gbz.h = c.initialH
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5707,7 +5707,7 @@ func Test_SRL_L(t *testing.T) {
 			gbz.l = c.initialL
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5748,7 +5748,7 @@ func Test_SRL_HL(t *testing.T) {
 			gbz.mem.Write(hl, c.initialHL)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 16)
 			assertPC(t, gbz, pc+2)
@@ -5788,7 +5788,7 @@ func Test_SRL_A(t *testing.T) {
 			gbz.a = c.initialA
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5805,11 +5805,11 @@ func Test_SRL_A(t *testing.T) {
 
 func Test_BIT_B_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		bit         uint8
-		regValue    byte
-		wantZero    bool
+		name     string
+		opcode   uint8
+		bit      uint8
+		regValue byte
+		wantZero bool
 	}{
 		{"BIT_0_Zero", 0x40, 0, 0x00, true},
 		{"BIT_0_Set", 0x40, 0, 0x01, false},
@@ -5837,7 +5837,7 @@ func Test_BIT_B_Reg(t *testing.T) {
 			gbz.b = c.regValue
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5852,10 +5852,10 @@ func Test_BIT_B_Reg(t *testing.T) {
 
 func Test_BIT_C_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regValue    byte
-		wantZero    bool
+		name     string
+		opcode   uint8
+		regValue byte
+		wantZero bool
 	}{
 		{"BIT_0_Zero", 0x41, 0x00, true},
 		{"BIT_0_Set", 0x41, 0x01, false},
@@ -5871,7 +5871,7 @@ func Test_BIT_C_Reg(t *testing.T) {
 			gbz.c = c.regValue
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5886,10 +5886,10 @@ func Test_BIT_C_Reg(t *testing.T) {
 
 func Test_BIT_D_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regValue    byte
-		wantZero    bool
+		name     string
+		opcode   uint8
+		regValue byte
+		wantZero bool
 	}{
 		{"BIT_0_Zero", 0x42, 0x00, true},
 		{"BIT_0_Set", 0x42, 0x01, false},
@@ -5905,7 +5905,7 @@ func Test_BIT_D_Reg(t *testing.T) {
 			gbz.d = c.regValue
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5920,10 +5920,10 @@ func Test_BIT_D_Reg(t *testing.T) {
 
 func Test_BIT_E_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regValue    byte
-		wantZero    bool
+		name     string
+		opcode   uint8
+		regValue byte
+		wantZero bool
 	}{
 		{"BIT_0_Zero", 0x43, 0x00, true},
 		{"BIT_0_Set", 0x43, 0x01, false},
@@ -5939,7 +5939,7 @@ func Test_BIT_E_Reg(t *testing.T) {
 			gbz.e = c.regValue
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5954,10 +5954,10 @@ func Test_BIT_E_Reg(t *testing.T) {
 
 func Test_BIT_H_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regValue    byte
-		wantZero    bool
+		name     string
+		opcode   uint8
+		regValue byte
+		wantZero bool
 	}{
 		{"BIT_0_Zero", 0x44, 0x00, true},
 		{"BIT_0_Set", 0x44, 0x01, false},
@@ -5973,7 +5973,7 @@ func Test_BIT_H_Reg(t *testing.T) {
 			gbz.h = c.regValue
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -5988,10 +5988,10 @@ func Test_BIT_H_Reg(t *testing.T) {
 
 func Test_BIT_L_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regValue    byte
-		wantZero    bool
+		name     string
+		opcode   uint8
+		regValue byte
+		wantZero bool
 	}{
 		{"BIT_0_Zero", 0x45, 0x00, true},
 		{"BIT_0_Set", 0x45, 0x01, false},
@@ -6007,7 +6007,7 @@ func Test_BIT_L_Reg(t *testing.T) {
 			gbz.l = c.regValue
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -6022,10 +6022,10 @@ func Test_BIT_L_Reg(t *testing.T) {
 
 func Test_BIT_HL_Memory(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		memValue    byte
-		wantZero    bool
+		name     string
+		opcode   uint8
+		memValue byte
+		wantZero bool
 	}{
 		{"BIT_0_Zero", 0x46, 0x00, true},
 		{"BIT_0_Set", 0x46, 0x01, false},
@@ -6055,7 +6055,7 @@ func Test_BIT_HL_Memory(t *testing.T) {
 			gbz.mem.Write(0xC000, c.memValue)
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 12)
 			assertPC(t, gbz, pc+2)
@@ -6071,10 +6071,10 @@ func Test_BIT_HL_Memory(t *testing.T) {
 
 func Test_BIT_A_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regValue    byte
-		wantZero    bool
+		name     string
+		opcode   uint8
+		regValue byte
+		wantZero bool
 	}{
 		{"BIT_0_Zero", 0x47, 0x00, true},
 		{"BIT_0_Set", 0x47, 0x01, false},
@@ -6102,7 +6102,7 @@ func Test_BIT_A_Reg(t *testing.T) {
 			gbz.a = c.regValue
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -6117,10 +6117,10 @@ func Test_BIT_A_Reg(t *testing.T) {
 
 func Test_RES_B_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		regInitial byte
+		wantValue  byte
 	}{
 		{"RES_0_FromSet", 0x80, 0xFF, 0xFE},
 		{"RES_0_FromClear", 0x80, 0x00, 0x00},
@@ -6143,7 +6143,7 @@ func Test_RES_B_Reg(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -6157,10 +6157,10 @@ func Test_RES_B_Reg(t *testing.T) {
 
 func Test_RES_C_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		regInitial byte
+		wantValue  byte
 	}{
 		{"RES_0_FromSet", 0x81, 0xFF, 0xFE},
 		{"RES_0_FromClear", 0x81, 0x00, 0x00},
@@ -6177,7 +6177,7 @@ func Test_RES_C_Reg(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -6191,10 +6191,10 @@ func Test_RES_C_Reg(t *testing.T) {
 
 func Test_RES_D_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		regInitial byte
+		wantValue  byte
 	}{
 		{"RES_0_FromSet", 0x82, 0xFF, 0xFE},
 		{"RES_7_FromSet", 0xBA, 0xFF, 0x7F},
@@ -6209,7 +6209,7 @@ func Test_RES_D_Reg(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -6223,10 +6223,10 @@ func Test_RES_D_Reg(t *testing.T) {
 
 func Test_RES_E_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		regInitial byte
+		wantValue  byte
 	}{
 		{"RES_0_FromSet", 0x83, 0xFF, 0xFE},
 		{"RES_7_FromSet", 0xBB, 0xFF, 0x7F},
@@ -6241,7 +6241,7 @@ func Test_RES_E_Reg(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -6255,10 +6255,10 @@ func Test_RES_E_Reg(t *testing.T) {
 
 func Test_RES_H_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		regInitial byte
+		wantValue  byte
 	}{
 		{"RES_0_FromSet", 0x84, 0xFF, 0xFE},
 		{"RES_7_FromSet", 0xBC, 0xFF, 0x7F},
@@ -6273,7 +6273,7 @@ func Test_RES_H_Reg(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -6287,10 +6287,10 @@ func Test_RES_H_Reg(t *testing.T) {
 
 func Test_RES_L_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		regInitial byte
+		wantValue  byte
 	}{
 		{"RES_0_FromSet", 0x85, 0xFF, 0xFE},
 		{"RES_7_FromSet", 0xBD, 0xFF, 0x7F},
@@ -6305,7 +6305,7 @@ func Test_RES_L_Reg(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -6319,10 +6319,10 @@ func Test_RES_L_Reg(t *testing.T) {
 
 func Test_RES_HL_Memory(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		memInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		memInitial byte
+		wantValue  byte
 	}{
 		{"RES_0_FromSet", 0x86, 0xFF, 0xFE},
 		{"RES_0_FromClear", 0x86, 0x00, 0x00},
@@ -6346,7 +6346,7 @@ func Test_RES_HL_Memory(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 16)
 			assertPC(t, gbz, pc+2)
@@ -6360,10 +6360,10 @@ func Test_RES_HL_Memory(t *testing.T) {
 
 func Test_RES_A_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		regInitial byte
+		wantValue  byte
 	}{
 		{"RES_0_FromSet", 0x87, 0xFF, 0xFE},
 		{"RES_0_FromClear", 0x87, 0x00, 0x00},
@@ -6386,7 +6386,7 @@ func Test_RES_A_Reg(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -6400,10 +6400,10 @@ func Test_RES_A_Reg(t *testing.T) {
 
 func Test_SET_B_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		regInitial byte
+		wantValue  byte
 	}{
 		{"SET_0_FromClear", 0xC0, 0x00, 0x01},
 		{"SET_0_FromSet", 0xC0, 0xFF, 0xFF},
@@ -6425,7 +6425,7 @@ func Test_SET_B_Reg(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -6439,10 +6439,10 @@ func Test_SET_B_Reg(t *testing.T) {
 
 func Test_SET_C_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		regInitial byte
+		wantValue  byte
 	}{
 		{"SET_0_FromClear", 0xC1, 0x00, 0x01},
 		{"SET_7_FromClear", 0xF9, 0x00, 0x80},
@@ -6457,7 +6457,7 @@ func Test_SET_C_Reg(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -6471,10 +6471,10 @@ func Test_SET_C_Reg(t *testing.T) {
 
 func Test_SET_D_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		regInitial byte
+		wantValue  byte
 	}{
 		{"SET_0_FromClear", 0xC2, 0x00, 0x01},
 		{"SET_7_FromClear", 0xFA, 0x00, 0x80},
@@ -6489,7 +6489,7 @@ func Test_SET_D_Reg(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -6503,10 +6503,10 @@ func Test_SET_D_Reg(t *testing.T) {
 
 func Test_SET_E_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		regInitial byte
+		wantValue  byte
 	}{
 		{"SET_0_FromClear", 0xC3, 0x00, 0x01},
 		{"SET_7_FromClear", 0xFB, 0x00, 0x80},
@@ -6521,7 +6521,7 @@ func Test_SET_E_Reg(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -6535,10 +6535,10 @@ func Test_SET_E_Reg(t *testing.T) {
 
 func Test_SET_H_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		regInitial byte
+		wantValue  byte
 	}{
 		{"SET_0_FromClear", 0xC4, 0x00, 0x01},
 		{"SET_7_FromClear", 0xFC, 0x00, 0x80},
@@ -6553,7 +6553,7 @@ func Test_SET_H_Reg(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -6567,10 +6567,10 @@ func Test_SET_H_Reg(t *testing.T) {
 
 func Test_SET_L_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		regInitial byte
+		wantValue  byte
 	}{
 		{"SET_0_FromClear", 0xC5, 0x00, 0x01},
 		{"SET_7_FromClear", 0xFD, 0x00, 0x80},
@@ -6585,7 +6585,7 @@ func Test_SET_L_Reg(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
@@ -6599,10 +6599,10 @@ func Test_SET_L_Reg(t *testing.T) {
 
 func Test_SET_HL_Memory(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		memInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		memInitial byte
+		wantValue  byte
 	}{
 		{"SET_0_FromClear", 0xC6, 0x00, 0x01},
 		{"SET_0_FromSet", 0xC6, 0xFF, 0xFF},
@@ -6626,7 +6626,7 @@ func Test_SET_HL_Memory(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 16)
 			assertPC(t, gbz, pc+2)
@@ -6640,10 +6640,10 @@ func Test_SET_HL_Memory(t *testing.T) {
 
 func Test_SET_A_Reg(t *testing.T) {
 	cases := []struct {
-		name        string
-		opcode      uint8
-		regInitial  byte
-		wantValue   byte
+		name       string
+		opcode     uint8
+		regInitial byte
+		wantValue  byte
 	}{
 		{"SET_0_FromClear", 0xC7, 0x00, 0x01},
 		{"SET_0_FromSet", 0xC7, 0xFF, 0xFF},
@@ -6666,7 +6666,7 @@ func Test_SET_A_Reg(t *testing.T) {
 			initialFlags := gbz.flags.value
 			pc := gbz.pc
 
-			gbz.Run()
+			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+2)
