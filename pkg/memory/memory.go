@@ -4,6 +4,21 @@ import (
 	"github.com/gaoliveira21/gameboy.go/pkg/cartridge"
 )
 
+/* Memory Map
+0000	3FFF	16 KiB ROM bank 00	From cartridge, usually a fixed bank
+4000	7FFF	16 KiB ROM Bank 01–NN	From cartridge, switchable bank via mapper (if any)
+8000	9FFF	8 KiB Video RAM (VRAM)	In CGB mode, switchable bank 0/1
+A000	BFFF	8 KiB External RAM	From cartridge, switchable bank if any
+C000	CFFF	4 KiB Work RAM (WRAM0)
+D000	DFFF	4 KiB Work RAM (WRAMX)	In CGB mode, switchable bank 1–7
+E000	FDFF	Echo RAM (mirror of C000–DDFF)	Nintendo says use of this area is prohibited.
+FE00	FE9F	Object attribute memory (OAM)
+FEA0	FEFF	Not usable	Nintendo says use of this area is prohibited.
+FF00	FF7F	I/O Registers
+FF80	FFFE	High RAM (HRAM)
+FFFF	FFFF	Interrupt Enable register (IE)
+*/
+
 type MemReadWriter interface {
 	Read(addr uint16) byte
 	Write(addr uint16, b byte)
@@ -17,7 +32,7 @@ type Memory struct {
 func NewMemory(c *cartridge.Cartridge) *Memory {
 	mem := [0x10000]byte{}
 
-	for i := 0; i < 0x8000; i++ {
+	for i := range 0x8000 {
 		mem[i] = c.Rom[i]
 	}
 
@@ -38,12 +53,45 @@ func (m *Memory) Read(addr uint16) byte {
 		return m.cartridge.RamBanks[(addr-0xA000)+uint16(m.cartridge.CurrentRamBank*0x2000)]
 	}
 
+	// Echo RAM (mirror of C000–DDFF)	Nintendo says use of this area is prohibited.
+	if addr >= 0xE000 && addr <= 0xFDFF {
+		return 0
+	}
+
+	// Object attribute memory (OAM)
+	if addr >= 0xFE00 && addr <= 0xFE9F {
+		panic("Not Implemented")
+	}
+
+	// Not usable	Nintendo says use of this area is prohibited.
+	if addr >= 0xFEA0 && addr <= 0xFEFF {
+		return 0
+	}
+
+	// I/O Registers
+	if addr >= 0xFF00 && addr <= 0xFF7F {
+		panic("Not Implemented")
+	}
+
+	// Interrupt enable register (IE)
+	if addr == 0xFFFF {
+		panic("Not Implemented")
+	}
+
 	return m.mem[addr]
 }
 
 func (m *Memory) Write(addr uint16, b byte) {
 	// ROM Bank
 	if addr <= 0x7FFF {
+		return
+	}
+
+	//8000	9FFF	8 KiB Video RAM (VRAM)	In CGB mode, switchable bank 0/1
+
+	// Writing to RAM memory bank
+	if addr >= 0xA000 && addr <= 0xBFFF {
+		m.cartridge.RamBanks[(addr-0xA000)+uint16(m.cartridge.CurrentRamBank*0x2000)] = b
 		return
 	}
 
@@ -54,9 +102,24 @@ func (m *Memory) Write(addr uint16, b byte) {
 		return
 	}
 
-	// Not Usable
+	// Object attribute memory (OAM)
+	if addr >= 0xFE00 && addr <= 0xFE9F {
+		panic("Not Implemented")
+	}
+
+	// Not usable	Nintendo says use of this area is prohibited.
 	if addr >= 0xFEA0 && addr <= 0xFEFF {
 		return
+	}
+
+	// I/O Registers
+	if addr >= 0xFF00 && addr <= 0xFF7F {
+		panic("Not Implemented")
+	}
+
+	// Interrupt enable register (IE)
+	if addr == 0xFFFF {
+		panic("Not Implemented")
 	}
 
 	m.mem[addr] = b
