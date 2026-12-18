@@ -6,6 +6,14 @@ import (
 	"github.com/gaoliveira21/gameboy.go/pkg/memory"
 )
 
+const (
+	VBlank = iota
+	LCD
+	Timer
+	Serial
+	Joypad
+)
+
 type instruction struct {
 	operation func() uint
 	Mnemonic  string
@@ -22,7 +30,10 @@ type GBZ80 struct {
 	cycles uint
 
 	InterruptMasterEnabled bool
+	EnablingIME            bool
+	ArmingIME              bool
 	Halt                   bool
+	HaltBug                bool
 	IsStopped              bool
 
 	mem            memory.MemReadWriter
@@ -55,26 +66,59 @@ func NewGBZ80(m memory.MemReadWriter) *GBZ80 {
 }
 
 func (gbz *GBZ80) Run(debug bool) uint {
-	opcode := gbz.fetch()
-	instr := gbz.decode(opcode)
-	cycles := gbz.exec(instr)
+	if gbz.InterruptMasterEnabled || gbz.Halt {
+		if c := gbz.interruptHandler(); c > 0 {
+			gbz.cycles += c
+			return c
+		}
 
-	if debug {
-		fmt.Printf("[0x%X] %s\n", opcode, instr.Mnemonic)
-		fmt.Printf("	[PC] = 0x%X\n", gbz.pc)
-		fmt.Printf("	[SP] = 0x%X\n", gbz.sp)
-		fmt.Printf("	[Flags] = 0x%X\n", gbz.flags.Value())
-		fmt.Printf("	[A] = 0x%X [B] = 0x%X [C] = 0x%X [D] = 0x%X [E] = 0x%X  [H] = 0x%X [L] = 0x%X\n", gbz.a, gbz.b, gbz.c, gbz.d, gbz.e, gbz.h, gbz.l)
+		if gbz.Halt {
+			gbz.cycles += 4
+			return 4
+		}
 	}
 
-	gbz.cycles += cycles
+	if !gbz.Halt {
+		opcode := gbz.fetch()
+		instr := gbz.decode(opcode)
+		cycles := gbz.exec(instr)
 
-	return cycles
+		if gbz.EnablingIME {
+			gbz.EnablingIME = false
+			gbz.ArmingIME = true
+		} else if gbz.ArmingIME {
+			gbz.ArmingIME = false
+			gbz.InterruptMasterEnabled = true
+		}
+
+		if debug {
+			fmt.Printf("[0x%X] %s\n", opcode, instr.Mnemonic)
+			fmt.Printf("	[PC] = 0x%X\n", gbz.pc)
+			fmt.Printf("	[SP] = 0x%X\n", gbz.sp)
+			fmt.Printf("	[Flags] = 0x%X\n", gbz.flags.Value())
+			fmt.Printf("	[A] = 0x%X [B] = 0x%X [C] = 0x%X [D] = 0x%X [E] = 0x%X  [H] = 0x%X [L] = 0x%X\n", gbz.a, gbz.b, gbz.c, gbz.d, gbz.e, gbz.h, gbz.l)
+		}
+
+		gbz.cycles += cycles
+		return cycles
+	}
+
+	return 0
+}
+
+func (gbz *GBZ80) GetInterruptRegister() byte {
+	return gbz.mem.Read(0xFFFF)
 }
 
 func (gbz *GBZ80) fetch() byte {
 	opcode := gbz.mem.Read(gbz.pc)
-	gbz.pc++
+
+	if gbz.HaltBug {
+		gbz.HaltBug = false
+	} else {
+		gbz.pc++
+	}
+
 	return opcode
 }
 
@@ -84,6 +128,59 @@ func (gbz *GBZ80) decode(opcode byte) *instruction {
 
 func (gbz *GBZ80) exec(instr *instruction) uint {
 	return instr.operation()
+}
+
+func (gbz *GBZ80) interruptHandler() uint {
+	interruptFlag := gbz.mem.Read(0xFF0F)
+	enabled := gbz.mem.Read(0xFFFF)
+
+	if interruptFlag > 0 {
+		for v := range 5 {
+			if interruptFlag&(1<<v) > 0 {
+				if enabled&(1<<v) > 0 {
+					return gbz.interrupt(v)
+				}
+			}
+		}
+	}
+
+	return 0
+}
+
+func (gbz *GBZ80) interrupt(intType int) uint {
+	if !gbz.InterruptMasterEnabled && gbz.Halt {
+		gbz.Halt = false
+		return 4
+	}
+
+	gbz.InterruptMasterEnabled = false
+	gbz.Halt = false
+
+	interruptFlag := gbz.mem.Read(0xFF0F)
+	mask := byte(^(1 << intType))
+	interruptFlag = interruptFlag & mask
+	gbz.mem.Write(0xFF0F, interruptFlag)
+
+	hb := byte(gbz.pc >> 8)
+	lb := byte(gbz.pc & 0xFF)
+	gbz.push(hb, lb)
+
+	switch intType {
+	case VBlank:
+		gbz.pc = 0x40
+	case LCD:
+		gbz.pc = 0x48
+	case Timer:
+		gbz.pc = 0x50
+	case Serial:
+		gbz.pc = 0x58
+	case Joypad:
+		gbz.pc = 0x60
+	default:
+		fmt.Printf("Unknown interrupt type received %d", intType)
+	}
+
+	return 20
 }
 
 func (gbz *GBZ80) boot() {

@@ -292,11 +292,19 @@ func (gbz *GBZ80) _DI() uint {
 }
 
 func (gbz *GBZ80) _EI() uint {
-	gbz.InterruptMasterEnabled = true
+	gbz.EnablingIME = true // IME is enabled after the next instruction
 	return 4
 }
 
 func (gbz *GBZ80) _HALT() uint {
+	interruptFlag := gbz.mem.Read(0xFF0F) & 0x1F
+	enabled := gbz.mem.Read(0xFFFF) & 0x1F
+
+	if !gbz.InterruptMasterEnabled && (enabled&interruptFlag) != 0 {
+		gbz.HaltBug = true
+		return 4
+	}
+
 	gbz.Halt = true
 	return 4
 }

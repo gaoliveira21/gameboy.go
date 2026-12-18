@@ -454,7 +454,266 @@ func Test_EI(t *testing.T) {
 
 	assertCycles(t, gbz, 4)
 	assertPC(t, gbz, pc+1)
-	assert.Equal(t, true, gbz.InterruptMasterEnabled, "EI should enable interrupts")
+	assert.Equal(t, false, gbz.EnablingIME, "EI flag should be consumed at the end of the instruction")
+	assert.Equal(t, true, gbz.ArmingIME, "EI should arm the interrupt master enable for the next instruction")
+	assert.Equal(t, false, gbz.InterruptMasterEnabled, "EI should not enable master interrupt")
+}
+
+func Test_EI_IMEIsEnabledAfterTheNextInstruction(t *testing.T) {
+	gbz := createGBZ()
+	gbz.mem.Write(0x100, 0xFB) // EI
+	gbz.mem.Write(0x101, 0x00) // NOP
+
+	gbz.Run(false) // EI
+
+	assert.Equal(t, false, gbz.InterruptMasterEnabled, "IME must not be enabled on the EI cycle")
+	assert.Equal(t, true, gbz.ArmingIME, "EI should arm IME for the next instruction")
+
+	gbz.Run(false) // NOP
+
+	assert.Equal(t, true, gbz.InterruptMasterEnabled, "IME must be enabled at the end of the instruction following EI")
+	assert.Equal(t, false, gbz.ArmingIME, "Arming flag should be cleared once IME is enabled")
+}
+
+func Test_EI_InterruptIsServicedAfterTheNextInstruction(t *testing.T) {
+	gbz := createGBZ()
+	gbz.mem.Write(0x100, 0xFB)  // EI
+	gbz.mem.Write(0x101, 0x00)  // NOP
+	gbz.mem.Write(0x040, 0xC9)  // RET (VBlank handler)
+	gbz.mem.Write(0xFF0F, 0x01) // IF: VBlank pending
+	gbz.mem.Write(0xFFFF, 0x01) // IE: VBlank enabled
+
+	gbz.Run(false) // EI
+
+	assertPC(t, gbz, 0x101)
+	assert.Equal(t, byte(0x01), gbz.mem.Read(0xFF0F), "IF should still be pending during the EI cycle")
+
+	gbz.Run(false) // NOP: the instruction following EI always runs
+
+	assertPC(t, gbz, 0x102)
+	assert.Equal(t, byte(0x01), gbz.mem.Read(0xFF0F), "IF should still be pending after the instruction following EI")
+
+	gbz.Run(false) // the interrupt is serviced only now
+
+	assertPC(t, gbz, 0x040)
+	assert.Equal(t, byte(0x00), gbz.mem.Read(0xFF0F), "IF bit should be cleared after the dispatch")
+	assert.Equal(t, false, gbz.InterruptMasterEnabled, "IME should be cleared by the dispatch")
+}
+
+func Test_EI_DIKeepsInterruptsEnabled(t *testing.T) {
+	gbz := createGBZ()
+	gbz.mem.Write(0x100, 0xFB)  // EI
+	gbz.mem.Write(0x101, 0xF3)  // DI
+	gbz.mem.Write(0x040, 0xC9)  // RET (VBlank handler)
+	gbz.mem.Write(0xFF0F, 0x01) // IF: VBlank pending
+	gbz.mem.Write(0xFFFF, 0x01) // IE: VBlank enabled
+
+	gbz.Run(false) // EI
+
+	assert.Equal(t, false, gbz.InterruptMasterEnabled, "IME must not be enabled on the EI cycle")
+
+	gbz.Run(false) // DI
+
+	assert.Equal(t, true, gbz.InterruptMasterEnabled, "IME must be enabled at the end of the instruction following EI, even when it is DI")
+
+	gbz.Run(false) // the pending interrupt is dispatched
+
+	assertPC(t, gbz, 0x040)
+	assert.Equal(t, byte(0x00), gbz.mem.Read(0xFF0F), "IF bit should be cleared after the dispatch")
+}
+
+func Test_InterruptDispatch(t *testing.T) {
+	gbz := createGBZ()
+	gbz.pc = 0x1234
+	gbz.sp = 0xFFFE
+	gbz.InterruptMasterEnabled = true
+	gbz.mem.Write(0xFF0F, 0x04) // IF: timer
+	gbz.mem.Write(0xFFFF, 0x04) // IE: timer
+
+	cycles := gbz.Run(false)
+
+	assert.Equal(t, uint(20), cycles, "An interrupt dispatch takes 20 cycles")
+	assertCycles(t, gbz, 20)
+	assertPC(t, gbz, 0x0050)
+	assertSP(t, 0xFFFC, gbz.sp)
+	assertMemory(t, gbz, 0xFFFC, 0x34) // PC low byte
+	assertMemory(t, gbz, 0xFFFD, 0x12) // PC high byte
+	assertMemory(t, gbz, 0xFF0F, 0x00) // IF bit should be cleared
+	assert.Equal(t, false, gbz.InterruptMasterEnabled, "IME should be cleared by the dispatch")
+}
+
+func Test_InterruptNotEnabledInIE(t *testing.T) {
+	gbz := createGBZ()
+	gbz.InterruptMasterEnabled = true
+	gbz.mem.Write(0xFF0F, 0x01) // IF: VBlank pending
+	gbz.mem.Write(0xFFFF, 0x00) // IE: nothing enabled
+
+	cycles := gbz.Run(false)
+
+	assert.Equal(t, uint(4), cycles, "Only the instruction cycles should be consumed")
+	assertPC(t, gbz, 0x0101)
+	assertMemory(t, gbz, 0xFF0F, 0x01) // IF should be untouched")
+	assert.Equal(t, true, gbz.InterruptMasterEnabled, "IME should still be enabled")
+}
+
+func Test_InterruptPriority(t *testing.T) {
+	cases := []struct {
+		InterruptFlag byte
+		Enabled       byte
+		ExpectedPC    uint16
+	}{
+		{0x01, 0x01, 0x40}, // VBlank
+		{0x02, 0x02, 0x48}, // LCD
+		{0x04, 0x04, 0x50}, // Timer
+		{0x08, 0x08, 0x58}, // Serial
+		{0x10, 0x10, 0x60}, // Joypad
+		{0x06, 0x06, 0x48}, // LCD has priority over timer
+		{0x1F, 0x1F, 0x40}, // VBlank has the highest priority
+	}
+
+	for _, c := range cases {
+		gbz := createGBZ()
+		gbz.InterruptMasterEnabled = true
+		gbz.mem.Write(0xFF0F, c.InterruptFlag)
+		gbz.mem.Write(0xFFFF, c.Enabled)
+
+		gbz.Run(false)
+
+		assertPC(t, gbz, c.ExpectedPC)
+	}
+}
+
+func Test_InterruptDispatchFromHalt(t *testing.T) {
+	gbz := createGBZ()
+	gbz.Halt = true
+	gbz.InterruptMasterEnabled = true
+	gbz.mem.Write(0xFF0F, 0x01) // IF: VBlank pending
+	gbz.mem.Write(0xFFFF, 0x01) // IE: VBlank enabled
+
+	cycles := gbz.Run(false)
+
+	assert.Equal(t, uint(20), cycles, "An interrupt dispatch takes 20 cycles")
+	assertPC(t, gbz, 0x0040)
+	assert.Equal(t, false, gbz.Halt, "CPU should not be halted anymore")
+	assert.Equal(t, false, gbz.InterruptMasterEnabled, "IME should be cleared by the dispatch")
+	assertMemory(t, gbz, 0xFF0F, 0x00) // IF bit should be cleared
+}
+
+func Test_HaltWakesUpWithoutDispatch(t *testing.T) {
+	gbz := createGBZ()
+	gbz.Halt = true
+	gbz.InterruptMasterEnabled = false
+	gbz.mem.Write(0xFF0F, 0x01) // IF: VBlank pending
+	gbz.mem.Write(0xFFFF, 0x01) // IE: VBlank enabled
+
+	cycles := gbz.Run(false)
+
+	assert.Equal(t, uint(4), cycles, "Waking up from HALT takes 4 cycles")
+	assert.Equal(t, false, gbz.Halt, "CPU should wake up from HALT")
+	assert.Equal(t, false, gbz.InterruptMasterEnabled, "IME should still be disabled")
+	assertPC(t, gbz, 0x0100)
+	assertMemory(t, gbz, 0xFF0F, 0x01) // the interrupt is not consumed, it stays pending")
+}
+
+func Test_HaltStaysHaltedWhenNotEnabledInIE(t *testing.T) {
+	gbz := createGBZ()
+	gbz.Halt = true
+	gbz.InterruptMasterEnabled = false
+	gbz.mem.Write(0xFF0F, 0x01) // IF: VBlank pending
+	gbz.mem.Write(0xFFFF, 0x00) // IE: nothing enabled
+
+	cycles := gbz.Run(false)
+
+	assert.Equal(t, uint(4), cycles, "The HALT loop takes 4 cycles per iteration")
+	assert.Equal(t, true, gbz.Halt, "CPU should stay halted while the interrupt is not enabled")
+	assertMemory(t, gbz, 0xFF0F, 0x01) // IF should be untouched")
+}
+
+func Test_HaltIdleLoop(t *testing.T) {
+	gbz := createGBZ()
+	gbz.Halt = true
+	gbz.InterruptMasterEnabled = false
+
+	cycles := gbz.Run(false)
+
+	assert.Equal(t, uint(4), cycles, "The HALT loop takes 4 cycles per iteration")
+	assertCycles(t, gbz, 4)
+	assert.Equal(t, true, gbz.Halt, "CPU should stay halted")
+}
+
+func Test_HaltBug(t *testing.T) {
+	gbz := createGBZ()
+	gbz.mem.Write(0x100, 0x76)  // HALT
+	gbz.mem.Write(0x101, 0x3C)  // INC A
+	gbz.mem.Write(0xFF0F, 0x01) // IF: VBlank pending
+	gbz.mem.Write(0xFFFF, 0x01) // IE: VBlank enabled
+	gbz.InterruptMasterEnabled = false
+
+	gbz.Run(false) // HALT
+
+	assert.Equal(t, false, gbz.Halt, "CPU should not halt when the HALT bug is triggered")
+	assert.Equal(t, true, gbz.HaltBug, "HALT bug should be flagged")
+	assertPC(t, gbz, 0x0101)
+
+	gbz.Run(false) // INC A, first execution: the fetch did not increment PC
+
+	assertRegister(t, 0x02, gbz.a, "A")
+	assertPC(t, gbz, 0x0101)
+	assert.Equal(t, false, gbz.HaltBug, "HALT bug flag should be cleared after the fetch")
+
+	gbz.Run(false) // INC A, second execution: the same byte is fetched again
+
+	assertRegister(t, 0x03, gbz.a, "A")
+	assertPC(t, gbz, 0x0102)
+}
+
+func Test_HaltBugIsNotTriggeredWhenIMEIsEnabled(t *testing.T) {
+	gbz := createGBZ()
+	gbz.mem.Write(0xFF0F, 0x01) // IF: VBlank pending
+	gbz.mem.Write(0xFFFF, 0x01) // IE: VBlank enabled
+	gbz.InterruptMasterEnabled = true
+
+	// the HALT instruction is executed directly, otherwise the pending interrupt
+	// would be serviced before the HALT runs
+	gbz.exec(gbz.instructionSet[0x76]) // HALT
+
+	assert.Equal(t, true, gbz.Halt, "CPU should halt when interrupts are enabled")
+	assert.Equal(t, false, gbz.HaltBug, "HALT bug should not be triggered with IME enabled")
+}
+
+func Test_HaltBugIsNotTriggeredWhenNotEnabledInIE(t *testing.T) {
+	gbz := createGBZ()
+	gbz.mem.Write(0x100, 0x76)  // HALT
+	gbz.mem.Write(0x101, 0x3C)  // INC A
+	gbz.mem.Write(0xFF0F, 0x01) // IF: VBlank pending
+	gbz.mem.Write(0xFFFF, 0x00) // IE: nothing enabled
+	gbz.InterruptMasterEnabled = false
+
+	gbz.Run(false) // HALT
+
+	assert.Equal(t, true, gbz.Halt, "CPU should halt when the interrupt is not enabled")
+	assert.Equal(t, false, gbz.HaltBug, "HALT bug should not be triggered without IE")
+}
+
+func Test_HaltBugDoesNotAffectTheFollowingInstructions(t *testing.T) {
+	gbz := createGBZ()
+	gbz.mem.Write(0x100, 0x76)  // HALT
+	gbz.mem.Write(0x101, 0x3C)  // INC A
+	gbz.mem.Write(0x102, 0x00)  // NOP
+	gbz.mem.Write(0xFF0F, 0x01) // IF: VBlank pending
+	gbz.mem.Write(0xFFFF, 0x01) // IE: VBlank enabled
+	gbz.InterruptMasterEnabled = false
+
+	gbz.Run(false) // HALT
+	gbz.Run(false) // INC A (first)
+	gbz.Run(false) // INC A (second)
+
+	assertPC(t, gbz, 0x0102)
+
+	gbz.Run(false) // NOP
+
+	assertPC(t, gbz, 0x0103)
+	assertRegister(t, 0x03, gbz.a, "A")
 }
 
 func Test_INCR16(t *testing.T) {
@@ -6676,4 +6935,14 @@ func Test_SET_A_Reg(t *testing.T) {
 			resetGBZ(gbz)
 		})
 	}
+}
+
+func TestGetInterruptRegister(t *testing.T) {
+	gbz := createGBZ()
+
+	gbz.mem.Write(0xFFFF, 0x0)
+	assert.Equal(t, gbz.GetInterruptRegister(), byte(0x0), "Interrupt Register mismatch")
+
+	gbz.mem.Write(0xFFFF, 0x2)
+	assert.Equal(t, gbz.GetInterruptRegister(), byte(0x2), "Interrupt Register mismatch")
 }

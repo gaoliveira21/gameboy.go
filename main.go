@@ -1,59 +1,30 @@
 package main
 
 import (
-	"bufio"
 	"flag"
 	"fmt"
 	"os"
 
 	"github.com/gaoliveira21/gameboy.go/pkg/cartridge"
 	"github.com/gaoliveira21/gameboy.go/pkg/cpu"
-	"github.com/gaoliveira21/gameboy.go/pkg/debugger"
-	"github.com/gaoliveira21/gameboy.go/pkg/graphics"
 	"github.com/gaoliveira21/gameboy.go/pkg/memory"
-	"github.com/gaoliveira21/gameboy.go/pkg/timer"
 )
 
-const maxCycles = 69905
+// const maxCycles = 69905
 
 func Run(c *cartridge.Cartridge) {
 	memory := memory.NewMemory(c)
 	cpu := cpu.NewGBZ80(memory)
 	var cycles uint = 0
 
-	for cycles < maxCycles {
-		PrintEmuInfo(c)
-
-		cycles += cpu.Run(false)
-		timer.Update(cycles)
-		graphics.Update(cycles)
+	for {
+		cycles += cpu.Run(true)
+		// timer.Update(cycles)
+		// graphics.Update(cycles)
 		// cpu.Interrupt()
 	}
 
-	graphics.Render()
-}
-
-func Debug(c *cartridge.Cartridge) {
-	memory := memory.NewMemory(c)
-	cpu := cpu.NewGBZ80(memory)
-	buf := bufio.NewReader(os.Stdin)
-
-	for {
-		fmt.Print("> ")
-		sentence, err := buf.ReadBytes('\n')
-		if err != nil {
-			os.Exit(1)
-			return
-		}
-
-		if string(sentence) == "exit\n" {
-			break
-		}
-
-		for range 50 {
-			cpu.Run(true)
-		}
-	}
+	// graphics.Render()
 }
 
 func PrintEmuInfo(c *cartridge.Cartridge) {
@@ -76,7 +47,7 @@ func main() {
 		panic(err)
 	}
 
-	debugger.NewDebugger().AddCartridge(c).Start()
+	PrintEmuInfo(c)
 
-	// Run(c)
+	Run(c)
 }
