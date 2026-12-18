@@ -1032,15 +1032,17 @@ func (gbz *GBZ80) _ADD_A_N8() uint {
 func (gbz *GBZ80) _ADD_SP_E8() uint {
 	origSp := gbz.sp
 	e8 := int8(gbz.mem.Read(gbz.pc))
-	gbz.pc++
 
 	r := uint16(int32(gbz.sp) + int32(e8))
+	tmp := origSp ^ uint16(e8) ^ r
 	gbz.sp = r
 
 	gbz.flags.Set(Zero, false)
 	gbz.flags.Set(Sub, false)
-	gbz.flags.Set(HalfCarry, (origSp^r)&0x10 == 0x10)
-	gbz.flags.Set(Carry, (origSp^r)&0x100 == 0x100)
+	gbz.flags.Set(HalfCarry, (tmp)&0x10 == 0x10)
+	gbz.flags.Set(Carry, (tmp)&0x100 == 0x100)
+
+	gbz.pc++
 
 	return 16
 }

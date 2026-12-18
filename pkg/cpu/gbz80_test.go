@@ -3746,8 +3746,8 @@ func Test_ADD_SP_E8(t *testing.T) {
 		{"NoFlags", 0x0001, 0x01, 0x0002, false, false},
 		{"HalfCarryOnly", 0x000F, 0x01, 0x0010, false, true},
 		{"CarryFromFFFF", 0xFFFF, 0x01, 0x0000, true, true},
-		{"NegativeOffset", 0x0010, -0x01, 0x000F, false, true},
-		{"NegativeCarryAndHalf", 0x0000, -0x01, 0xFFFF, true, true},
+		{"NegativeOffset", 0x0010, -0x01, 0x000F, true, false},
+		{"NegativeCarryAndHalf", 0x0000, -0x01, 0xFFFF, false, false},
 	}
 
 	for _, c := range cases {

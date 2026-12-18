@@ -4,36 +4,31 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"strings"
 
 	"github.com/gaoliveira21/gameboy.go/pkg/cartridge"
 	"github.com/gaoliveira21/gameboy.go/pkg/cpu"
+	"github.com/gaoliveira21/gameboy.go/pkg/debugger"
 	"github.com/gaoliveira21/gameboy.go/pkg/memory"
 	"github.com/gaoliveira21/gameboy.go/pkg/timer"
 )
 
 // const maxCycles = 69905
 
-func Run(c *cartridge.Cartridge) {
+func Run(c *cartridge.Cartridge, d *debugger.Debugger) {
 	memory := memory.NewMemory(c)
 	cpu := cpu.NewGBZ80(memory)
 	timer := timer.NewTimer(memory)
 	var cycles uint = 0
 
-	var msg strings.Builder
-
 	for {
-		cycles += cpu.Run(false)
-		timer.Update(cycles)
+		instrCycles := cpu.Run(false)
+		timer.Update(instrCycles)
+		cycles += instrCycles
 
 		if memory.Read(0xFF02) == 0x81 {
 			c := memory.Read(0xFF01)
-			msg.WriteByte(c)
+			d.Write([]byte{c})
 			memory.Write(0xFF02, 0x0)
-		}
-
-		if msg.Len() > 0 {
-			fmt.Println(msg.String())
 		}
 
 		// timer.Update(cycles)
@@ -66,5 +61,9 @@ func main() {
 
 	PrintEmuInfo(c)
 
-	Run(c)
+	d := debugger.NewDebugger().AddCartridge(c)
+
+	go Run(c, d)
+
+	d.Print()
 }

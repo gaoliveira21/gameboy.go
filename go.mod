@@ -3,6 +3,7 @@ module github.com/gaoliveira21/gameboy.go
 go 1.23.4
 
 require (
+	github.com/gdamore/tcell/v2 v2.8.1
 	github.com/gkampitakis/go-snaps v0.5.10
 	github.com/rivo/tview v0.42.0
 	github.com/stretchr/testify v1.10.0
@@ -11,7 +12,6 @@ require (
 require (
 	github.com/davecgh/go-spew v1.1.1 // indirect
 	github.com/gdamore/encoding v1.0.1 // indirect
-	github.com/gdamore/tcell/v2 v2.8.1 // indirect
 	github.com/gkampitakis/ciinfo v0.3.1 // indirect
 	github.com/gkampitakis/go-diff v1.3.2 // indirect
 	github.com/goccy/go-yaml v1.15.13 // indirect
