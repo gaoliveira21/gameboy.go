@@ -109,7 +109,9 @@ func (m *Memory) Write(addr uint16, b byte) {
 
 	// I/O Registers
 	if addr >= 0xFF00 && addr <= 0xFF7F {
-		// panic(fmt.Sprintf("Not implemented 0x%X", addr))
+		if addr == 0xFF04 { // Writing any value  to DIV Register resets it to 0x00
+			m.mem[addr] = 0x0
+		}
 	}
 
 	m.mem[addr] = b
