@@ -60,7 +60,7 @@ func (m *Memory) Read(addr uint16) byte {
 
 	// Object attribute memory (OAM)
 	if addr >= 0xFE00 && addr <= 0xFE9F {
-		panic("Not Implemented")
+		// TODO: Not implemented yet
 	}
 
 	// Not usable	Nintendo says use of this area is prohibited.
@@ -70,12 +70,12 @@ func (m *Memory) Read(addr uint16) byte {
 
 	// I/O Registers
 	if addr >= 0xFF00 && addr <= 0xFF7F {
-		panic("Not Implemented")
+		// TODO: Not implemented yet
 	}
 
 	// Interrupt enable register (IE)
 	if addr == 0xFFFF {
-		panic("Not Implemented")
+		// TODO: Not implemented yet
 	}
 
 	return m.mem[addr]
@@ -104,7 +104,7 @@ func (m *Memory) Write(addr uint16, b byte) {
 
 	// Object attribute memory (OAM)
 	if addr >= 0xFE00 && addr <= 0xFE9F {
-		panic("Not Implemented")
+		// TODO: Not implemented yet
 	}
 
 	// Not usable	Nintendo says use of this area is prohibited.
@@ -114,12 +114,12 @@ func (m *Memory) Write(addr uint16, b byte) {
 
 	// I/O Registers
 	if addr >= 0xFF00 && addr <= 0xFF7F {
-		panic("Not Implemented")
+		// TODO: Not implemented yet
 	}
 
 	// Interrupt enable register (IE)
 	if addr == 0xFFFF {
-		panic("Not Implemented")
+		// TODO: Not implemented yet
 	}
 
 	m.mem[addr] = b
