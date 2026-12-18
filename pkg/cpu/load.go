@@ -18,19 +18,32 @@ func (gbz *GBZ80) ldrpn16(rh, rl *uint8) {
 }
 
 func (gbz *GBZ80) ldrpr8(rh, rl, rt *uint8, inc int) {
-	hb := uint16(*rh)
-	lb := uint16(*rl)
+	addr := uint16(*rh)<<8 | uint16(*rl)
+	gbz.mem.Write(addr, *rt)
 
-	addr := int((hb<<8)|lb) + inc
-	gbz.mem.Write(uint16(addr), *rt)
+	incPair(rh, rl, inc)
 }
 
 func (gbz *GBZ80) ldr8rp(rt, rh, rl *uint8, inc int) {
-	hb := uint16(*rh)
-	lb := uint16(*rl)
+	addr := uint16(*rh)<<8 | uint16(*rl)
+	*rt = gbz.mem.Read(addr)
 
-	addr := int((hb<<8)|lb) + inc
-	*rt = gbz.mem.Read(uint16(addr))
+	incPair(rh, rl, inc)
+}
+
+func incPair(rh, rl *uint8, inc int) {
+	switch {
+	case inc > 0:
+		*rl++
+		if *rl == 0 {
+			*rh++
+		}
+	case inc < 0:
+		if *rl == 0 {
+			*rh--
+		}
+		*rl--
+	}
 }
 
 func (gbz *GBZ80) ldr8r8(rdst, rsrc *uint8) {

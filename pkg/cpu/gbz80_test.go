@@ -244,17 +244,40 @@ func TestLdRpR8(t *testing.T) {
 			*c.Register2 = 0x80
 			*c.RegisterTarget = 0x99
 			pc := gbz.pc
-			addr := int((uint16(*c.Register1)<<8)|uint16(*c.Register2)) + c.Inc
+			h, l := *c.Register1, *c.Register2
+			addr := uint16(h)<<8 | uint16(l)
 
 			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
-			assertMemory(t, gbz, uint16(addr), *c.RegisterTarget)
+			assertMemory(t, gbz, addr, *c.RegisterTarget)
+
+			expectedH, expectedL := expectedPair(h, l, c.Inc)
+			assertRegister(t, expectedH, *c.Register1, "high byte")
+			assertRegister(t, expectedL, *c.Register2, "low byte")
 
 			resetGBZ(gbz)
 		})
 	}
+}
+
+// expectedPair returns the register pair after the post increment/decrement.
+func expectedPair(h, l uint8, inc int) (uint8, uint8) {
+	switch {
+	case inc > 0:
+		l++
+		if l == 0 {
+			h++
+		}
+	case inc < 0:
+		if l == 0 {
+			h--
+		}
+		l--
+	}
+
+	return h, l
 }
 
 func TestLdR8Rp(t *testing.T) {
@@ -287,16 +310,22 @@ func TestLdR8Rp(t *testing.T) {
 			*c.Register1 = 0x20
 			*c.Register2 = 0x80
 			pc := gbz.pc
-			addr := int((uint16(*c.Register1)<<8)|uint16(*c.Register2)) + c.Inc
+			h, l := *c.Register1, *c.Register2
+			addr := uint16(h)<<8 | uint16(l)
 			expected := byte(0x99)
-			gbz.mem.Write(uint16(addr), expected)
+			gbz.mem.Write(addr, expected)
 
 			gbz.Run(false)
 
 			assertCycles(t, gbz, 8)
 			assertPC(t, gbz, pc+1)
-			assertMemory(t, gbz, uint16(addr), *c.RegisterTarget)
 			assertRegister(t, expected, *c.RegisterTarget, c.RegisterTargetInitial)
+
+			expectedH, expectedL := expectedPair(h, l, c.Inc)
+			if c.RegisterTarget != c.Register1 && c.RegisterTarget != c.Register2 {
+				assertRegister(t, expectedH, *c.Register1, "high byte")
+				assertRegister(t, expectedL, *c.Register2, "low byte")
+			}
 
 			resetGBZ(gbz)
 		})
