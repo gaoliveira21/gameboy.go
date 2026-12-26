@@ -4,39 +4,80 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/gaoliveira21/gameboy.go/pkg/cartridge"
 	"github.com/gaoliveira21/gameboy.go/pkg/cpu"
 	"github.com/gaoliveira21/gameboy.go/pkg/debugger"
+	"github.com/gaoliveira21/gameboy.go/pkg/graphics"
 	"github.com/gaoliveira21/gameboy.go/pkg/memory"
 	"github.com/gaoliveira21/gameboy.go/pkg/timer"
+	"github.com/veandco/go-sdl2/sdl"
 )
 
-// const maxCycles = 69905
+const maxCycles = 69905
+const FPS = 60
 
-func Run(c *cartridge.Cartridge, d *debugger.Debugger) {
+func Run(c *cartridge.Cartridge) {
+	if err := sdl.Init(sdl.INIT_VIDEO); err != nil {
+		panic(err)
+	}
+	defer sdl.Quit()
+
 	memory := memory.NewMemory(c)
 	cpu := cpu.NewGBZ80(memory)
 	timer := timer.NewTimer(memory)
-	var cycles uint = 0
+	ppu := graphics.NewPPU(memory)
 
-	for {
-		instrCycles := cpu.Run(false)
-		timer.Update(instrCycles)
-		cycles += instrCycles
+	x, y := ppu.GetWindowPosition()
+	d := debugger.NewDebugger(x+graphics.ScreenWidth+10, y).AddCartridge(c).AddPPU(ppu)
 
-		if memory.Read(0xFF02) == 0x81 {
-			c := memory.Read(0xFF01)
-			d.Write([]byte{c})
-			memory.Write(0xFF02, 0x0)
+	ticker := time.NewTicker(time.Second / time.Duration(FPS))
+	defer ticker.Stop()
+
+	running := true
+	for running {
+		for {
+			ev := sdl.PollEvent()
+			if ev == nil {
+				break
+			}
+
+			switch e := ev.(type) {
+			case *sdl.QuitEvent:
+				running = false
+			case *sdl.KeyboardEvent:
+				if e.GetType() == sdl.KEYDOWN && e.Keysym.Sym == sdl.K_ESCAPE {
+					running = false
+				}
+			}
 		}
 
-		// timer.Update(cycles)
-		// graphics.Update(cycles)
-		// cpu.Interrupt()
-	}
+		if !running {
+			break
+		}
 
-	// graphics.Render()
+		<-ticker.C
+
+		var cycles uint = 0
+
+		for cycles < maxCycles {
+			instrCycles := cpu.Run(false)
+			timer.Update(instrCycles)
+			cycles += instrCycles
+
+			if memory.Read(0xFF02) == 0x81 {
+				c := memory.Read(0xFF01)
+				fmt.Printf("%s", string(c))
+				memory.Write(0xFF02, 0x0)
+			}
+
+			ppu.Update(cycles)
+		}
+
+		ppu.Render()
+		d.Update()
+	}
 }
 
 func PrintEmuInfo(c *cartridge.Cartridge) {
@@ -61,9 +102,5 @@ func main() {
 
 	PrintEmuInfo(c)
 
-	d := debugger.NewDebugger().AddCartridge(c)
-
-	go Run(c, d)
-
-	d.Print()
+	Run(c)
 }

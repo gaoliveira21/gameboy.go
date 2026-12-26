@@ -7,6 +7,7 @@ require (
 	github.com/gkampitakis/go-snaps v0.5.10
 	github.com/rivo/tview v0.42.0
 	github.com/stretchr/testify v1.10.0
+	github.com/veandco/go-sdl2 v0.4.40
 )
 
 require (
