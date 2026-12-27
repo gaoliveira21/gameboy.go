@@ -106,10 +106,6 @@ func (gbz *GBZ80) Run(debug bool) uint {
 	return 0
 }
 
-func (gbz *GBZ80) GetInterruptRegister() byte {
-	return gbz.mem.Read(0xFFFF)
-}
-
 func (gbz *GBZ80) fetch() byte {
 	opcode := gbz.mem.Read(gbz.pc)
 

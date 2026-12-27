@@ -6965,13 +6965,3 @@ func Test_SET_A_Reg(t *testing.T) {
 		})
 	}
 }
-
-func TestGetInterruptRegister(t *testing.T) {
-	gbz := createGBZ()
-
-	gbz.mem.Write(0xFFFF, 0x0)
-	assert.Equal(t, gbz.GetInterruptRegister(), byte(0x0), "Interrupt Register mismatch")
-
-	gbz.mem.Write(0xFFFF, 0x2)
-	assert.Equal(t, gbz.GetInterruptRegister(), byte(0x2), "Interrupt Register mismatch")
-}
