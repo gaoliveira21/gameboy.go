@@ -27,6 +27,8 @@ type MemReadWriter interface {
 type Memory struct {
 	mem       [0x10000]byte
 	cartridge *cartridge.Cartridge
+
+	ly byte
 }
 
 func NewMemory(c *cartridge.Cartridge) *Memory {
@@ -60,7 +62,7 @@ func (m *Memory) Read(addr uint16) byte {
 
 	// Object attribute memory (OAM)
 	if addr >= 0xFE00 && addr <= 0xFE9F {
-		// panic(fmt.Sprintf("Not implemented 0x%X", addr))
+
 	}
 
 	// Not usable	Nintendo says use of this area is prohibited.
@@ -70,7 +72,10 @@ func (m *Memory) Read(addr uint16) byte {
 
 	// I/O Registers
 	if addr >= 0xFF00 && addr <= 0xFF7F {
-		// panic(fmt.Sprintf("Not implemented 0x%X", addr))
+		if addr == 0xFF44 { // Not Implemented yet
+			m.ly += 1
+			return m.ly
+		}
 	}
 
 	return m.mem[addr]
@@ -99,7 +104,6 @@ func (m *Memory) Write(addr uint16, b byte) {
 
 	// Object attribute memory (OAM)
 	if addr >= 0xFE00 && addr <= 0xFE9F {
-		// panic(fmt.Sprintf("Not implemented 0x%X", addr))
 	}
 
 	// Not usable	Nintendo says use of this area is prohibited.
@@ -111,8 +115,23 @@ func (m *Memory) Write(addr uint16, b byte) {
 	if addr >= 0xFF00 && addr <= 0xFF7F {
 		if addr == 0xFF04 { // Writing any value  to DIV Register resets it to 0x00
 			m.mem[addr] = 0x0
+			return
+		}
+
+		if addr == 0xFF46 {
+			m.dma(b)
 		}
 	}
 
 	m.mem[addr] = b
+}
+
+func (m *Memory) dma(data byte) {
+	// Source address is divided by 0x100
+	// so we have to multiply it by 0x100
+	// to find the real source address
+	sourceAddr := uint16(data) * 0x100
+	for i := 0xFE00; i <= 0xFE9F; i++ {
+		m.Write(uint16(i), m.Read(sourceAddr+uint16(i)))
+	}
 }
